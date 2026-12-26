@@ -1,0 +1,47 @@
+name: Build PS3 PKG
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "runtime/ps3/**"
+      - "builder/**"
+      - ".github/workflows/build-pkg.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Pull PS3 development toolchain
+        run: docker pull mayo2853/ps3dev-latest:latest
+
+      - name: Compile and package
+        run: |
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}:/src" \
+            -w /src/runtime/ps3 \
+            mayo2853/ps3dev-latest:latest \
+            make clean pkg
+
+      - name: Verify package
+        run: |
+          test -s runtime/ps3/SB3PS3Runtime.pkg
+          file runtime/ps3/SB3PS3Runtime.pkg || true
+          mkdir -p dist
+          cp runtime/ps3/SB3PS3Runtime.pkg dist/SB3-PS3-Runtime.pkg
+
+      - name: Upload installable PKG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SB3-PS3-Runtime-PKG
+          path: dist/SB3-PS3-Runtime.pkg
+          if-no-files-found: error
+          retention-days: 14

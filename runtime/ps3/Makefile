@@ -8,6 +8,8 @@ include $(PSL1GHT)/ppu_rules
 
 # GNU Make defines LD=ld by default; force the PPU cross-linker.
 export LD := $(PREFIX)gcc
+# HEN homebrew uses a fake NPDRM SELF; avoid the crashing retail signer in this toolchain image.
+export SELF_NPDRM := $(FSELF_NPDRM)
 
 TARGET := SB3PS3Runtime
 BUILD := build

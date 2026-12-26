@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SB3 to PS3 PKG Converter</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d32;--line:#293653;--pink:#ff4fa3;--cyan:#4de4ef;--muted:#aab6cc}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#182444,var(--bg) 55%);color:#f4f7ff;font:15px system-ui,Segoe UI,sans-serif}
+main{max-width:1000px;margin:38px auto;padding:0 18px}.brand{color:var(--cyan);font-weight:800;letter-spacing:.12em;font-size:12px}
+h1{font-size:clamp(28px,5vw,46px);margin:8px 0}p{color:var(--muted);line-height:1.6}
+.panel{background:#151d32dd;border:1px solid var(--line);border-radius:18px;padding:22px;margin:18px 0;box-shadow:0 14px 45px #0005}
+.drop{border:2px dashed #465778;border-radius:14px;padding:32px;text-align:center;cursor:pointer}.drop:hover{border-color:var(--cyan)}
+button{background:linear-gradient(90deg,var(--pink),#9b68ff);border:0;border-radius:10px;color:white;padding:11px 17px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:5px 10px;color:var(--cyan);font-size:12px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080d19;padding:14px;border-radius:10px;color:#d6e4ff;max-height:330px;overflow:auto}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.stat{background:#0d1425;padding:14px;border-radius:12px}.stat b{display:block;font-size:25px;color:var(--cyan)}
+small{color:var(--muted)}footer{padding:20px 0;color:var(--muted);font-size:12px}
+</style></head>
+<body><main>
+<div class="brand">LUCX LABS · EXPERIMENTAL TOOL</div>
+<h1>SB3 <span style="color:var(--pink)">→</span> PS3 PKG</h1>
+<p>Analizador de proyectos Scratch 3 para preparar su adaptación a PlayStation 3 con HEN. Esta versión inspecciona proyectos y detecta bloques; todavía no genera un PKG ejecutable.</p>
+<section class="panel">
+<div class="row"><span class="pill">PASO 1</span><b>Importar proyecto Scratch</b></div>
+<div class="drop" id="drop"><b>Arrastrá tu archivo .sb3 acá</b><p>o elegilo desde tu PC</p><input id="file" type="file" accept=".sb3,application/zip" hidden><button id="choose">Elegir archivo .SB3</button></div>
+<p id="status" aria-live="polite">Esperando un proyecto…</p>
+</section>
+<section class="panel">
+<div class="row"><span class="pill">PASO 2</span><b>Informe de compatibilidad</b></div>
+<div class="grid"><div class="stat"><b id="targets">—</b><small>Objetos / escenarios</small></div><div class="stat"><b id="blocks">—</b><small>Bloques encontrados</small></div><div class="stat"><b id="assets">—</b><small>Recursos</small></div><div class="stat"><b id="unsupported">—</b><small>Tipos de bloque únicos</small></div></div>
+<pre id="report">Importá un archivo para ver el análisis.</pre>
+<div class="row"><button id="download" disabled>Descargar informe JSON</button><span class="pill">PKG: no disponible en esta versión</span></div>
+</section>
+<section class="panel"><b>¿Por qué todavía no crea el PKG?</b><p>Scratch usa un motor complejo. Para ejecutarlo en PS3 hace falta implementar un runtime compatible, traducir o interpretar los bloques y compilarlo con herramientas de desarrollo de PS3. El analizador no va a inventar compatibilidad ni entregar un paquete vacío.</p></section>
+<footer>Proyecto experimental y de código abierto. No está afiliado a Scratch ni a Sony.</footer>
+</main>
+<script type="module">
+import { inspectSb3 } from './converter/sb3-parser.js';
+const fileInput=document.querySelector('#file'),drop=document.querySelector('#drop'),status=document.querySelector('#status'),report=document.querySelector('#report'),download=document.querySelector('#download');
+let lastReport=null;
+document.querySelector('#choose').onclick=()=>fileInput.click();
+drop.addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')fileInput.click()});
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.style.borderColor='#4de4ef'});
+drop.addEventListener('dragleave',()=>drop.style.borderColor='');
+drop.addEventListener('drop',e=>{e.preventDefault();drop.style.borderColor='';const f=e.dataTransfer.files[0];if(f)load(f)});
+fileInput.addEventListener('change',()=>{if(fileInput.files[0])load(fileInput.files[0])});
+async function load(file){
+ lastReport=null;download.disabled=true;report.textContent='Leyendo archivo…';status.textContent='Analizando '+file.name+'…';
+ try{
+  if(!file.name.toLowerCase().endsWith('.sb3'))throw new Error('Elegí un archivo con extensión .sb3.');
+  const data=await inspectSb3(file);
+  lastReport={file:file.name,size:file.size,analyzedAt:new Date().toISOString(),...data};
+  document.querySelector('#targets').textContent=data.targets;
+  document.querySelector('#blocks').textContent=data.blockCount;
+  document.querySelector('#assets').textContent=data.assets.length;
+  document.querySelector('#unsupported').textContent=data.uniqueBlockTypes;
+  report.textContent=JSON.stringify(lastReport,null,2);
+  status.textContent='Análisis terminado. Revisá los bloques y advertencias.';
+  download.disabled=false;
+ }catch(err){status.textContent='No se pudo analizar: '+err.message;report.textContent=err.stack||String(err)}
+}
+download.onclick=()=>{if(!lastReport)return;const blob=new Blob([JSON.stringify(lastReport,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='informe-sb3-ps3.json';a.click();URL.revokeObjectURL(a.href)};
+</script></body></html>

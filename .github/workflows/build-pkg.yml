@@ -29,7 +29,7 @@ jobs:
             -v "${GITHUB_WORKSPACE}:/src" \
             -w /src/runtime/ps3 \
             mayo2853/ps3dev-latest:latest \
-            make clean pkg
+            make clean && make VERBOSE=1 pkg
 
       - name: Verify package
         run: |

@@ -1,0 +1,7 @@
+dist/
+build/
+__pycache__/
+*.pyc
+*.elf
+*.self
+*.pkg

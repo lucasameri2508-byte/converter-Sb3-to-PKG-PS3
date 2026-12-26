@@ -6,6 +6,9 @@ CONTENTID := UP0001-$(APPID)_00-0000000000000000
 
 include $(PSL1GHT)/ppu_rules
 
+# GNU Make defines LD=ld by default; force the PPU cross-linker.
+export LD := $(PREFIX)gcc
+
 TARGET := SB3PS3Runtime
 BUILD := build
 SOURCES := source

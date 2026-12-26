@@ -1,41 +1,44 @@
 # SB3 to PS3 PKG Converter
 
-Herramienta experimental para analizar proyectos Scratch 3 (.sb3) y preparar su futura adaptación a PlayStation 3 con HEN.
+Herramienta experimental para analizar proyectos Scratch 3 (.sb3) y preparar su adaptación a PlayStation 3 con HEN.
 
-## Estado actual
+## Qué funciona
 
 - [x] Interfaz web en español.
-- [x] Importación de archivos .sb3 en el navegador.
-- [x] Lectura de project.json y listado de recursos del ZIP.
-- [x] Conteo de bloques y generación de informe JSON.
-- [ ] Runtime Scratch compatible con PS3.
-- [ ] Traducción/interpretación de bloques.
-- [ ] Renderizado de sprites, disfraces, escenarios y audio en PS3.
-- [ ] Compilación y empaquetado PKG probado en hardware real.
+- [x] Importación y análisis básico de archivos .sb3.
+- [x] Lectura de project.json, objetos, bloques y recursos.
+- [x] Exportación de informe JSON.
+- [x] Makefile PSL1GHT para compilar y empaquetar una aplicación PS3.
+- [x] Script de compilación que valida el entorno y copia el PKG generado.
+- [ ] Runtime Scratch: sprites, disfraces, escenarios, audio y eventos.
+- [ ] Intérprete/traductor de bloques.
+- [ ] Compatibilidad validada con proyectos SB3 reales.
 
-**Importante:** la versión actual es un analizador, no un conversor terminado. No genera un PKG ni promete compatibilidad completa. Un archivo PKG solo será válido cuando exista un runtime PS3 compilado y empaquetado correctamente.
+**Importante:** el PKG de prueba actual contiene un ejecutable nativo mínimo. Sirve para comprobar la cadena ELF/SELF/PKG, pero todavía no ejecuta proyectos Scratch. No es un conversor terminado.
 
-## Usar la web
+## Analizar un SB3
 
-Abrí `index.html` desde un servidor estático (por ejemplo GitHub Pages) y cargá un archivo `.sb3`. También podés ejecutar un servidor local desde la carpeta:
+Abrí index.html desde GitHub Pages o un servidor estático. Para servirlo localmente: python -m http.server 8000 y abrí http://localhost:8000.
 
-```bash
-python -m http.server 8000
+## Generar el PKG de prueba
+
+Se necesita un entorno PSL1GHT/PS3DEV correctamente instalado. PSL1GHT es un SDK homebrew de código abierto; su documentación explica que el toolchain proporciona compiladores PPU/SPU y herramientas de empaquetado: https://github.com/ps3dev/PSL1GHT
+
+Con PSL1GHT y PS3DEV configurados:
+
+```sh
+python3 builder/build.py
 ```
 
-Luego abrí `http://localhost:8000`.
+El resultado esperado es dist/SB3-PS3-Runtime.pkg. También se puede ejecutar make -C runtime/ps3 pkg.
 
 ## Próximas etapas
 
-1. Definir el subconjunto de bloques Scratch soportado.
-2. Implementar el runtime nativo y controles de DualShock 3.
-3. Incorporar sprites, disfraces, fondos, audio y bucle de eventos.
-4. Compilar con un toolchain PS3 compatible.
-5. Generar un PKG de prueba y verificar instalación/ejecución en PS3 HEN.
-
-## Requisitos para desarrollo PS3
-
-Se necesita un entorno de desarrollo compatible con PS3 (por ejemplo PSL1GHT o PS3SDK, según el runtime elegido), además de las herramientas de empaquetado correspondientes. La compilación no se puede hacer desde GitHub Pages ni desde el navegador.
+1. Crear una aplicación PS3 visible y con cierre correcto desde XMB.
+2. Implementar renderizado 2D y carga de recursos.
+3. Interpretar un subconjunto inicial de bloques Scratch.
+4. Añadir compatibilidad por etapas y reportar claramente los bloques no soportados.
+5. Probar cada PKG antes de declarar soporte.
 
 ## Licencia
 
